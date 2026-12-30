@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+<title>🎭 蒙眼比赛</title>
+<link rel="shortcut icon" href="TemplateData/favicon.ico">
+<style>
+  html,body{margin:0;height:100%;background:#0d0b14;color:#e8e4f5;font-family:"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+  #wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px;box-sizing:border-box}
+  canvas{background:#000;border-radius:10px;max-width:100%;max-height:calc(100% - 90px);width:960px;height:600px;box-shadow:0 0 40px #8b5cf655}
+  #bar{width:min(520px,90vw);height:10px;background:#241d3a;border-radius:5px;overflow:hidden}
+  #fill{width:0%;height:100%;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);transition:width .2s}
+  #msg{font-size:14px;color:#a79fc4;text-align:center;line-height:1.6}
+  #msg b{color:#e8e4f5}
+  a{color:#c4b5fd}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="unity-canvas" width="960" height="600"></canvas>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="msg">正在加载… <b><span id="pct">0%</span></b> <span id="line"></span></div>
+</div>
+<script>
+(function(){
+  var SHA = "v2";
+  var BASES = [
+    "https://cdn.jsdelivr.net/gh/Houthx/mengyan-web@" + SHA + "/mengyan/Build",
+    "https://fastly.jsdelivr.net/gh/Houthx/mengyan-web@" + SHA + "/mengyan/Build",
+    "https://gcore.jsdelivr.net/gh/Houthx/mengyan-web@" + SHA + "/mengyan/Build"
+  ];
+  var canvas = document.querySelector("#unity-canvas");
+  var fill = document.querySelector("#fill");
+  var pct = document.querySelector("#pct");
+  var msg = document.querySelector("#msg");
+  var line = document.querySelector("#line");
+
+  function setMsg(html){ msg.innerHTML = html; }
+
+  var idx = 0;
+  function tryNext(reason){
+    idx++;
+    if (idx >= BASES.length) {
+      setMsg("加载失败（" + reason + "）。<a href='?r=" + Date.now() + "'>点这里重试</a>，或换下面任一线路：<br>" +
+        "① <a href='https://houthx.github.io/mengyan-web/mengyan/index.html'>GitHub 线路</a> " +
+        "② <a href='https://nanxi-bot-apply.surge.sh/mengyan/'>当前线路</a><br>电脑版更稳：<a href='https://nanxi-bot-apply.surge.sh/mengyan.html'>下载 Windows / Linux 版</a>");
+      return;
+    }
+    setMsg("正在从加速节点 " + (idx + 1) + " 加载… <b><span id='pct'>0%</span></b>");
+    pct = document.querySelector("#pct");
+    fill.style.width = "0%";
+    boot(BASES[idx]);
+  }
+
+  function boot(base){
+    var config = {
+      dataUrl: base + "/BuildWeb.data",
+      frameworkUrl: base + "/BuildWeb.framework.js",
+      codeUrl: base + "/BuildWeb.wasm",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "NanxiStudio",
+      productName: "蒙眼比赛",
+      productVersion: "1.0",
+      showBanner: function(m){ console.warn(m); }
+    };
+    var s = document.createElement("script");
+    s.src = base + "/BuildWeb.loader.js";
+    s.onerror = function(){ tryNext("loader"); };
+    s.onload = function(){
+      createUnityInstance(canvas, config, function(p){
+        var n = Math.round(p * 100);
+        fill.style.width = n + "%";
+        if (pct) pct.textContent = n + "%";
+      }).then(function(inst){
+        document.body.classList.add("ready");
+        setMsg("🏁 已进入游戏。点击画面后按键盘开始，<b>手机/触屏：点两次画面即可全屏</b>");
+        window.__unity = inst;
+      }).catch(function(e){ tryNext("加载中断: " + String(e).slice(0,60)); });
+    };
+    document.body.appendChild(s);
+  }
+  tryNext("start");
+})();
+</script>
+</body>
+</html>
