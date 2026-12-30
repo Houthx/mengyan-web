@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no" />
 <title>🎭 蒙眼比赛</title>
-<link rel="shortcut icon" href="TemplateData/favicon.ico">
+<link rel="shortcut icon" href="TemplateData/favicon.ico" />
 <style>
   html,body{margin:0;height:100%;background:#0d0b14;color:#e8e4f5;font-family:"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
   #wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px;box-sizing:border-box}
@@ -23,6 +23,7 @@
   <div id="msg">正在加载… <b><span id="pct">0%</span></b> <span id="line"></span></div>
 </div>
 <script>
+//<![CDATA[
 (function(){
   var SHA = "v2";
   var BASES = [
@@ -42,9 +43,9 @@
   function tryNext(reason){
     idx++;
     if (idx >= BASES.length) {
-      setMsg("加载失败（" + reason + "）。<a href='?r=" + Date.now() + "'>点这里重试</a>，或换下面任一线路：<br>" +
+      setMsg("加载失败（" + reason + "）。<a href='?r=" + Date.now() + "'>点这里重试</a>，或换下面任一线路：<br />" +
         "① <a href='https://houthx.github.io/mengyan-web/mengyan/index.html'>GitHub 线路</a> " +
-        "② <a href='https://nanxi-bot-apply.surge.sh/mengyan/'>当前线路</a><br>电脑版更稳：<a href='https://nanxi-bot-apply.surge.sh/mengyan.html'>下载 Windows / Linux 版</a>");
+        "② <a href='https://nanxi-bot-apply.surge.sh/mengyan/'>当前线路</a><br />电脑版更稳：<a href='https://nanxi-bot-apply.surge.sh/mengyan.html'>下载 Windows / Linux 版</a>");
       return;
     }
     setMsg("正在从加速节点 " + (idx + 1) + " 加载… <b><span id='pct'>0%</span></b>");
@@ -82,6 +83,8 @@
   }
   tryNext("start");
 })();
+
+//]]>
 </script>
 </body>
 </html>
